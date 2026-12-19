@@ -628,8 +628,9 @@
 
         /* ================= MUSIQUE DE FOND (Suno — station orbitale) =================
            Boucle douce sous les voix et les effets, seulement radio allumée.
-           Le bouton MUSIQUE la contrôle seule ; SON Off la coupe aussi
-           (mute maître). Préférence sauvegardée avec le reste de l'état. */
+           Le bouton MUSIQUE la contrôle seule — SON ne la coupe jamais :
+           SON gouverne uniquement les voix et les effets. Préférence
+           sauvegardée avec le reste de l'état. */
         var auMusic = document.getElementById("auMusic");
         var MUSIC_VOL = 0.26;
         var musicFadeTimer = null;
@@ -650,7 +651,7 @@
           }, 50);
         }
         function startMusic(){
-          if (!isOn || !musicOn || !soundOn) return;
+          if (!isOn || !musicOn) return;
           try {
             if (auMusic.paused){
               auMusic.volume = 0;
@@ -887,8 +888,7 @@
           btnSound.textContent = T.soundWord + (soundOn ? " · On" : " · Off");
           btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false");
           if (master && AC) master.gain.setTargetAtTime(soundOn ? 1 : 0, AC.currentTime, 0.05);
-          if (!soundOn){ stopAllFiles(); stopMusic(300); } /* mute maître : la musique aussi */
-          else if (isOn) startMusic();
+          if (!soundOn) stopAllFiles(); /* voix + effets seulement — la musique continue */
           saveState();
         });
         btnMusic.addEventListener("click", function(){
