@@ -121,7 +121,8 @@
         -webkit-backdrop-filter:blur(20px) saturate(1.05);
         display:none;
       }
-      .stage.is-on .panel{ display:block; animation:panelIn .7s ease .3s both; }
+      .stage.is-on .panel{ display:flex; flex-direction:column; animation:panelIn .7s ease .3s both; }
+      .panel-inner{ flex:1 1 auto; min-height:0; }
       @keyframes panelIn{ from{ opacity:0; transform:translateX(-10px) } to{ opacity:1; transform:none } }
       .panel.tuning .panel-inner{ animation:panelStatic .8s steps(2,end) both; }
       @keyframes panelStatic{
@@ -159,6 +160,9 @@
         font-size:clamp(38px,3.6vw,56px); font-weight:300; letter-spacing:.14em; line-height:1.05; color:var(--amber-deep);
         text-shadow:0 0 14px rgba(242,166,59,.30), 0 1px 2px rgba(255,255,255,.6);
       }
+      /* Nom long localisé (ex. APPLICATIONS) : taille réduite pour tenir
+         sur une ligne dans le panneau, sans casser la mise en page. */
+      .station-word.long{ font-size:clamp(28px,2.7vw,42px); letter-spacing:.1em; }
       .station-freq{
         margin-top:8px; font-size:15px; font-weight:400; letter-spacing:.3em; color:var(--ink);
       }
@@ -181,7 +185,21 @@
       /* ---------- PODCASTS (liste + carte d'émission) ---------- */
       /* Vues podcast ouvertes : le contenu du panneau défile en interne,
          sans jamais couvrir les contrôles du bas. */
-      .panel.pod-open .panel-inner{ overflow-y:auto; max-height:100%; padding-right:4px; overscroll-behavior:contain; scrollbar-width:thin; }
+      .panel.pod-open{ touch-action:pan-y; }
+      .panel.pod-open .panel-inner{
+        overflow-y:auto; overflow-x:hidden; max-height:100%;
+        padding-right:4px; overscroll-behavior:contain; scrollbar-width:thin;
+        -webkit-overflow-scrolling:touch; touch-action:pan-y;
+      }
+      /* Vue podcast ouverte : la pastille de fréquence ne doit jamais
+         recouvrir la carte (elle reste sous le panneau en paysage). */
+      .panel.pod-open ~ .caption{ display:none !important; }
+      /* Paysage (surtout téléphone, écran bas) : la carte podcast est
+         bornée au-dessus du cadran, et sa zone interne défile. */
+      @media (orientation:landscape){
+        .panel.pod-open{ top:3%; max-height:calc(100dvh - 140px); }
+        .panel.pod-open .panel-inner{ max-height:calc(100dvh - 180px); }
+      }
       .pod-head{
         font-size:clamp(30px,3vw,44px); font-weight:300; letter-spacing:.14em; line-height:1.05; color:var(--amber-deep);
         text-shadow:0 0 14px rgba(242,166,59,.30), 0 1px 2px rgba(255,255,255,.6);
@@ -214,7 +232,7 @@
       }
       .pod-embed{ margin-top:14px; }
       .pod-embed iframe{
-        display:block; width:100%; height:352px; border:0; border-radius:12px; background:#191414;
+        display:block; width:100%; height:500px; border:0; border-radius:12px; background:#191414;
       }
 
       /* ---------- CAPTION (voice line) ---------- */
@@ -343,9 +361,15 @@
           left:4vw; right:4vw; top:3.5%; width:auto; min-width:0; height:auto; max-width:none;
           padding:16px 18px 12px; border-radius:18px;
         }
-        /* Vue podcast en portrait : le panneau est plafonné pour laisser
-           le cadran et la barre du bas toujours visibles et libres. */
-        .panel.pod-open{ max-height:calc(100dvh - 195px); }
+        /* Vue podcast en portrait : la carte est BORNÉE pour finir
+           au-dessus du cadran (bottom:118px + sa hauteur) et de la barre
+           du bas — aucun recouvrement, contrôles toujours tapables.
+           La zone interne a une hauteur max EXPLICITE (pas 100% d'un
+           parent auto) : c'est elle qui défile au tactile, y compris
+           quand le geste part du titre, du texte ou des boutons. */
+        .panel.pod-open{ max-height:calc(100dvh - 248px); }
+        .panel.pod-open .panel-inner{ max-height:calc(100dvh - 276px); }
+        .pod-embed iframe{ height:500px; }
         .pod-show-title{ font-size:27px; }
         .neon-num{ font-size:40px; }
         .menu{ margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:2px 6px; }
@@ -353,6 +377,7 @@
         .menu-item .mi-label{ font-size:15px; letter-spacing:.09em; }
         .menu-item .mi-freq{ font-size:10.5px; letter-spacing:.03em; }
         .station-word{ font-size:36px; }
+        .station-word.long{ font-size:27px; }
         .caption{ bottom:auto; top:calc(3.5% + 252px); font-size:13.5px; padding:7px 14px; }
         .stage.at-station .caption{ top:calc(3.5% + 218px); }
         /* Carte de station ouverte en portrait : la pastille voix se cache,
@@ -405,17 +430,17 @@
             <div class="neon-num">1420</div>
             <div class="panel-sub">Studio 1420 MHz</div>
             <nav class="menu" aria-label="Catégories">
-              <button class="menu-item" data-cat="apps"><span class="mi-label">APPS</span><span class="mi-freq">98.1 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
-              <button class="menu-item" data-cat="games"><span class="mi-label">GAMES</span><span class="mi-freq">106.7 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
+              <button class="menu-item" data-cat="apps"><span class="mi-label">APPLICATIONS</span><span class="mi-freq">98.1 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
+              <button class="menu-item" data-cat="games"><span class="mi-label">JEUX</span><span class="mi-freq">106.7 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
               <button class="menu-item" data-cat="podcast"><span class="mi-label">PODCAST</span><span class="mi-freq">88.5 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
-              <button class="menu-item" data-cat="books"><span class="mi-label">BOOKS</span><span class="mi-freq">94.3 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
+              <button class="menu-item" data-cat="books"><span class="mi-label">LIVRES</span><span class="mi-freq">94.3 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
               <button class="menu-item" data-cat="youtube"><span class="mi-label">YOUTUBE</span><span class="mi-freq">101.9 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
-              <button class="menu-item" data-cat="music"><span class="mi-label">MUSIC</span><span class="mi-freq">104.6 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
+              <button class="menu-item" data-cat="music"><span class="mi-label">MUSIQUE</span><span class="mi-freq">104.6 FM</span><span class="mi-arrow" aria-hidden="true">→</span></button>
             </nav>
           </div>
           <!-- STATION -->
           <div id="viewStation" class="hidden">
-            <button class="station-word" id="stationWord" aria-label="Ouvrir la catégorie">APPS</button>
+            <button class="station-word" id="stationWord" aria-label="Ouvrir la catégorie">APPLICATIONS</button>
             <div class="station-freq" id="stationFreq"><b>98.1</b> FM · STUDIO 1420 MHz</div>
             <p class="station-line" id="stationLine"></p>
             <div class="panel-actions">
@@ -514,7 +539,7 @@
             <path d="M37 4 L39.2 10.8 L46 13 L39.2 15.2 L37 22 L34.8 15.2 L28 13 L34.8 10.8 Z"/>
           </svg>
         </div>
-        <h2 id="mcTitle">APPS</h2>
+        <h2 id="mcTitle">APPLICATIONS</h2>
         <div class="mc-freq" id="mcFreq">98.1 FM</div>
         <h3 id="mcSub">Signal en préparation</h3>
         <p id="mcText">Cette fréquence du Studio 1420 MHz est en préparation. Le signal s'en vient.</p>
@@ -530,13 +555,13 @@
         "use strict";
 
         var STATIONS = {
-          home:    { label:"1420",    freq:"1420", unit:"MHz", needle:97,   line:"" },
-          apps:    { label:"APPS",    freq:"98.1", unit:"FM",  needle:45.5, line:"Les applications du Studio — Audiobook Quest, BookQuest et Belts.", lineEn:"The Studio's apps — Audiobook Quest, BookQuest and Belts." },
-          games:   { label:"GAMES",   freq:"106.7",unit:"FM",  needle:82.4, line:"Les jeux du Studio — exploration libre, zéro pression.", lineEn:"The Studio's games — free exploration, zero pressure." },
-          podcast: { label:"PODCAST", freq:"88.5", unit:"FM",  needle:4.3,  line:"Le podcast du Studio — des voix, des histoires, des coulisses.", lineEn:"The Studio's podcast — voices, stories, behind the scenes." },
-          books:   { label:"BOOKS",   freq:"94.3", unit:"FM",  needle:29.2, line:"Les livres du Studio — des récits et des mondes à explorer.", lineEn:"The Studio's books — tales and worlds to explore." },
-          youtube: { label:"YOUTUBE", freq:"101.9",unit:"FM",  needle:61.8, line:"La chaîne du Studio — vidéos et séries en préparation.", lineEn:"The Studio's channel — videos and series in the works." },
-          music:   { label:"MUSIC",   freq:"104.6",unit:"FM",  needle:73.4, line:"La musique du Studio — des créations originales.", lineEn:"The Studio's music — original creations." }
+          home:    { label:"1420",    labelFr:"1420",         labelEn:"1420",    freq:"1420", unit:"MHz", needle:97,   line:"" },
+          apps:    { label:"APPS",    labelFr:"Applications", labelEn:"Apps",    freq:"98.1", unit:"FM",  needle:45.5, line:"Les applications du Studio — Audiobook Quest, BookQuest et Belts.", lineEn:"The Studio's apps — Audiobook Quest, BookQuest and Belts." },
+          games:   { label:"GAMES",   labelFr:"Jeux",         labelEn:"Games",   freq:"106.7",unit:"FM",  needle:82.4, line:"Les jeux du Studio — exploration libre, zéro pression.", lineEn:"The Studio's games — free exploration, zero pressure." },
+          podcast: { label:"PODCAST", labelFr:"Podcast",      labelEn:"Podcast", freq:"88.5", unit:"FM",  needle:4.3,  line:"Le podcast du Studio — des voix, des histoires, des coulisses.", lineEn:"The Studio's podcast — voices, stories, behind the scenes." },
+          books:   { label:"BOOKS",   labelFr:"Livres",       labelEn:"Books",   freq:"94.3", unit:"FM",  needle:29.2, line:"Les livres du Studio — des récits et des mondes à explorer.", lineEn:"The Studio's books — tales and worlds to explore." },
+          youtube: { label:"YOUTUBE", labelFr:"YouTube",      labelEn:"YouTube", freq:"101.9",unit:"FM",  needle:61.8, line:"La chaîne du Studio — vidéos et séries en préparation.", lineEn:"The Studio's channel — videos and series in the works." },
+          music:   { label:"MUSIC",   labelFr:"Musique",      labelEn:"Music",   freq:"104.6",unit:"FM",  needle:73.4, line:"La musique du Studio — des créations originales.", lineEn:"The Studio's music — original creations." }
         };
         var TOUR = ["home","apps","games","podcast","books","youtube","music"];
 
@@ -564,7 +589,7 @@
            Tout le texte écrit suit la langue du système du visiteur :
            français si fr-*, anglais sinon. Les voix d'annonce suivent la
            MÊME sélection (jeu de clips FR ou EN, voir la section audio).
-           Seuls les noms de catégories restent tels quels. */
+           Les noms de catégories affichés suivent la même sélection. */
         var LANG = ((navigator.language || "fr").toLowerCase().indexOf("fr") === 0) ? "fr" : "en";
         var T = {
           fr: {
@@ -614,6 +639,16 @@
             liveStation:function(f,u,l){ return "Frequency " + f + " " + u + ", category " + l + "."; }
           }
         }[LANG];
+
+        /* Noms de catégories localisés : même sélection FR/EN que tous
+           les autres textes. catName = forme naturelle (voix/aria/live),
+           catDisplay = forme affichée en capitales (titres, menu, pastille). */
+        function catName(id){
+          var s = STATIONS[id];
+          if (!s) return "";
+          return (LANG === "fr" ? s.labelFr : s.labelEn) || s.label || "";
+        }
+        function catDisplay(id){ return catName(id).toUpperCase(); }
 
         var stage = document.getElementById("stage");
         var sceneOn = document.getElementById("sceneOn");
@@ -869,6 +904,8 @@
           viewPodList.classList.toggle("hidden", name !== "podlist");
           viewPodShow.classList.toggle("hidden", name !== "podshow");
           panel.classList.toggle("pod-open", name === "podlist" || name === "podshow");
+          var inner = panel.querySelector(".panel-inner");
+          if (inner) inner.scrollTop = 0;
           if (name === "home") stage.classList.remove("at-station");
           else stage.classList.add("at-station");
           if (name !== "podshow") clearPodFrame();
@@ -885,15 +922,16 @@
             live.textContent = T.liveHome;
           } else {
             showPanelView("station");
-            stationWord.textContent = s.label;
-            stationWord.setAttribute("aria-label", T.ariaOpenCat + s.label);
+            stationWord.textContent = catDisplay(id);
+            stationWord.classList.toggle("long", catDisplay(id).length > 8);
+            stationWord.setAttribute("aria-label", T.ariaOpenCat + catName(id));
             stationFreq.innerHTML = "<b>" + s.freq + "</b> " + s.unit + " · STUDIO 1420 MHz";
             stationLine.textContent = (LANG === "fr") ? s.line : (s.lineEn || s.line);
-            document.getElementById("btnOpenCat").textContent = T.openWord + " " + s.label;
-            readout.innerHTML = T.freqWord + " · <b>" + s.freq + " " + s.unit + "</b> — " + s.label;
-            caption.innerHTML = s.label + " · <span class='cap-freq'>" + s.freq + " " + s.unit + "</span>";
-            statusText.textContent = s.freq + " " + s.unit + " · " + s.label;
-            live.textContent = T.liveStation(s.freq, s.unit, s.label);
+            document.getElementById("btnOpenCat").textContent = T.openWord + " " + catName(id);
+            readout.innerHTML = T.freqWord + " · <b>" + s.freq + " " + s.unit + "</b> — " + catDisplay(id);
+            caption.innerHTML = catDisplay(id) + " · <span class='cap-freq'>" + s.freq + " " + s.unit + "</span>";
+            statusText.textContent = s.freq + " " + s.unit + " · " + catName(id);
+            live.textContent = T.liveStation(s.freq, s.unit, catName(id));
           }
         }
 
@@ -1054,7 +1092,7 @@
           if (id === "podcast"){ openPodcastList(); return; }
           var s = STATIONS[id]; if (!s || id === "home") return;
           modalCat = id;
-          mcTitle.textContent = s.label;
+          mcTitle.textContent = catDisplay(id);
           mcFreq.textContent = s.freq + " " + s.unit + " · Studio 1420 MHz";
           modal.classList.add("open");
           modal.setAttribute("aria-hidden", "false");
@@ -1157,6 +1195,17 @@
           btnPodListBack.textContent = T.podBack;
           btnPodShowBack.textContent = T.podAll;
           btnSpotify.textContent = T.listenSpotify;
+          /* Noms de catégories : menu 1420, en-tête de la liste Podcast,
+             titre de station et titre de modale suivent la langue. */
+          var menuLbls = document.querySelectorAll(".menu-item");
+          for (var mi = 0; mi < menuLbls.length; mi++){
+            var lbl = menuLbls[mi].querySelector(".mi-label");
+            if (lbl) lbl.textContent = catDisplay(menuLbls[mi].getAttribute("data-cat"));
+          }
+          var podHead = document.querySelector(".pod-head");
+          if (podHead) podHead.textContent = catDisplay("podcast");
+          if (stationWord){ stationWord.textContent = catDisplay("apps"); stationWord.classList.toggle("long", catDisplay("apps").length > 8); }
+          if (mcTitle) mcTitle.textContent = catDisplay("apps");
           readout.innerHTML = T.freqWord + " · <b>1420 MHz</b>";
           caption.innerHTML = T.homeCaption;
           statusText.textContent = T.radioOff;
