@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T14:07:30.423747+00:00",
+ "generated": "2026-12-29T14:13:23.744690+00:00",
  "source": "Project Gutenberg official catalog (pg_catalog.csv.gz) + Gutendex download counts",
  "totalBooks": 78572,
  "counts": {
@@ -97,7 +97,7 @@
   "hu": 1,
   "ko": 1,
   "pl": 1,
-  "fi": 1,
+  "fi": 2,
   "eo": 1,
   "enm": 1,
   "sa": 1,
